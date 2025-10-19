@@ -1,0 +1,4 @@
+repoServer:
+  name: repo-server
+  replicas: 1
+

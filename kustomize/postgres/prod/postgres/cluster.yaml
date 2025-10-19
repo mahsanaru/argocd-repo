@@ -1,0 +1,40 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: sample
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.5
+  storage:
+    size: 10Gi
+  walStorage:
+    size: 5Gi
+  superuserSecret:
+    name: postgres-secret
+  bootstrap:
+    initdb:
+      database: example-prod
+  managed:
+    roles:
+      - name: example-prod
+        createdb: true
+        login: true
+        superuser: false
+        passwordSecret:
+          name: postgres-user-secret
+        inRoles: []
+
+# Enable synchronous replication for zero data loss (production HA)
+  postgresql:
+    parameters:
+      synchronous_commit: "on"
+      max_connections: "500"  # Tune based on workload
+  replicationSlots:  # Added to support HA replication
+    highAvailability:
+      enabled: true
+
+  plugins:
+  - name: barman-cloud.cloudnative-pg.io
+    isWALArchiver: true
+    parameters:
+      barmanObjectName: s3-bucket-store

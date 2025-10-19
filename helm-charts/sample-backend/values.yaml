@@ -1,0 +1,251 @@
+# Default values for sample-backend.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
+replicaCount: 1
+
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  repository: nginx
+  # This sets the pull policy for images.
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+# This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+imagePullSecrets: []
+# This is to override the chart name.
+nameOverride: ""
+fullnameOverride: ""
+
+# This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Automatically mount a ServiceAccount's API credentials?
+  automount: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+# This is for setting Kubernetes Annotations to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+podAnnotations: {}
+# This is for setting Kubernetes Labels to a Pod.
+# For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+podLabels: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+# This is for setting up a service more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/
+service:
+  type: ClusterIP
+  ports:
+    - name: client
+      port: 8090
+      targetPort: 8090
+      protocol: TCP
+    - name: admin
+      port: 8091
+      targetPort: 8091
+      protocol: TCP
+    - name: grpc
+      port: 8443
+      targetPort: 8443
+      protocol: TCP
+
+# This block is for setting up the httproute and grpcRoute 
+httproute:
+  enabled: true
+  gateway:
+    name: cilium-gateway
+    namespace: gateways
+  hostnames:
+    - example.com
+  namespace: default
+
+httprouteAdmin:
+  enabled: true
+  gateway:
+    name: cilium-gateway
+    namespace: gateways
+  hostnames:
+    - admin.example.com
+  namespace: gateways
+
+httprouteGrpc:
+  enabled: true
+  hostnames:
+    - example.com
+  gateway:
+    name: cilium-gateway
+    namespace: gateways 
+
+grpcRoute:
+  enabled: true
+  hostnames:
+    - example.com
+  gateway:
+    name: cilium-gateway
+    namespace: gateways 
+
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi
+
+# This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8090
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8090
+
+# This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Additional volumes on the output Deployment definition.
+volumes: []
+
+# Additional volumeMounts on the output Deployment definition.
+volumeMounts: []
+
+configmap:
+  ADMIN_REST_CORS: "*"
+  ADMIN_REST_IP: "0.0.0.0"
+  ADMIN_REST_MODE: "debug"
+  ADMIN_REST_PORT: "8091"
+  ADMIN_REST_URL: "https://admin-dev.example.com"
+  APPLE_BUNDLE_ID_KEYS: "io.example.coms.Development,com.samplevpn"
+  CLIENT_REST_CORS: "*"
+  CLIENT_REST_IP: "0.0.0.0"
+  CLIENT_REST_MODE: "debug"
+  CLIENT_REST_PORT: "8090"
+  CLIENT_REST_URL: "https://client-dev.example.com"
+  SSL_MODE: "disable"
+  FCM_MODE: "PRODUCTION"
+  GRPC_IP: "0.0.0.0"
+  GRPC_PORT: "8443"
+  GRPC_TLS_CERT_FILE: ""
+  GRPC_TLS_KEY_FILE: ""
+  GRPC_TLS_MODE: "false"
+  GRPC_AUTH_ENABLED: "false"
+  LINK_PRIVACY_POLICY: "https://samplevpn.com/privacy-policy"
+  LINK_TERM_OF_POLICY: "https://samplevpn.com/terms"
+  LINK_REFER_AND_EARN: "https://samplevpn.com/help/refer-and-earn/refer-earn-with-samplevpn"
+  MAIL_GUN_DOMAIN: "msg.samplevpn.com"
+  MAIL_GUN_FROM: "no-reply@msg.samplevpn.com"
+  MAIL_MODE: "PRODUCTION"
+  OTP_TEST: "true"
+  REDIS_DB: "1"
+  REDIS_PORT: "redis:6379"
+  REFRESH_TOKEN_EXPIRE_TIME: "15638400"
+  VPNS_HEALTH_CHECK_INTERVAL: "30"
+  DOMAIN_FALLBACK_FILE_FETCH_TIMEOUT: "5"
+  DOMAIN_FALLBACK_FILE_URL: "https://raw.githubusercontent.com/bot-example/ZfJz-VPTMpriwglRJcFO7KcWyhTFFXrM/refs/heads/main/vOhzM7v6.txt"
+  TEST_USERS_EMAILS: "appstore@example.com,googleplay@example.com"
+  TEST_USERS_TEST_OTP: "false"
+  IP_LOCATION_DATABASE_MODE: "geoip2"
+  IP_TO_COUNTRY_DATABASE_FILE: "./asset/GeoLite2-Country.mmdb"
+  IP_TO_CITY_DATABASE_FILE: "./asset/GeoLite2-City.mmdb"
+  KEEP_USER_IP: "true"
+  GOOGLE_PLAY_MODE: "google"
+  GOOGLE_PLAY_PACKAGE_NAME: "com.samplevpn"
+  GOOGLE_PLAY_ALLOW_TEST_TOKEN: "true"
+  GOOGLE_PLAY_SUBSCRIPTION_LINK_TEMPLATE: "https://play.google.com/store/account/subscriptions?sku={{.PlanId}}&package={{.PackageName}}"
+  USER_VPN_SESSION_TIMEOUT_SECONDS: "1800"
+  APP_STORE_MODE: "rest"
+  APP_STORE_BUNDLE_ID: "io.example.coms.AdHoc"
+  APP_STORE_SANDBOX_MODE: "true"
+  APP_STORE_ALLOW_TEST_EVENT: "true"
+  APP_STORE_SUBSCRIPTION_LINK_TEMPLATE: "https://apps.apple.com/account/subscriptions"
+  LINK_HOW_TO_USE_THE_APP: "https://samplevpn.com/help/getting-started/how-to-use-the-sample-app"
+  LINK_I_CANT_GET_CONNECTED: "https://samplevpn.com/help/troubleshooting-support/i-cant-connect-to-samplevpn"
+  LINK_I_CAN_CONNECT_BUT_THERE_IS_A_PROBLEM: "https://samplevpn.com/help/troubleshooting-support/im-connected-but-theres-a-problem"
+  LINK_ACKNOWLEDGEMENTS: "https://samplevpn.com/privacy-policy"
+  ADVERTISEMENT_IS_ENABLED: "true"
+  ADVERTISEMENT_DEFAULT_CYCLE_TIME_SECONDS: "120"
+  ADVERTISEMENT_DEFAULT_WARNING_NOTIFICATION_TIME_SECONDS: "60"
+  BRAINTREE_MODE: "production"
+  BRAINTREE_ENVIRONMENT: "sandbox"
+  ACCESS_TOKEN_EXPIRE_TIME: "60"
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+redis:
+  enabled: true
+
+  global:
+    imageRegistry: docker.io  
+
+  image:
+    repository: bitnamilegacy/redis
+
+  architecture: standalone  # Or 'replication' for master-replica
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+    resourcesPreset: "micro"
+
+    topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: redis
+
+    persistentVolumeClaimRetentionPolicy:
+      enabled: true
+      whenScaled: Retain
+      whenDeleted: Retain
+    
+    
+  replica:
+    resourcesPreset: "micro"
+
+  auth:
+    existingSecret: redis-secret
+    existingSecretPasswordKey: redis-password
+
+  metrics:
+    enabled: false
+    serviceMonitor:
+      port: http-metrics
+      enabled: true
+
+# used to set externalsecret appropriate for the cluster. can be: dev, stg, prod
+environment: dev

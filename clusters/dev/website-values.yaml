@@ -1,0 +1,32 @@
+replicaCount: 1
+
+image:
+  repository: registry.digitalocean.com/sample-dev/website
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: 
+- name: sample-dev
+
+service:
+  type: ClusterIP
+  port: 3000
+
+httproute:
+  enabled: true
+  gateway:
+    name: example-com-gateway
+    namespace: gateways 
+  hostnames:
+    - sample-website-dev.example.com
+    - www.sample-website-dev.example.com
+  wordpress:
+    namespace: dev
+
+resources:
+  limits:
+    cpu: '1'
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+

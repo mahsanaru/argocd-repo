@@ -1,0 +1,81 @@
+replicaCount: 1
+
+image:
+  repository: registry.digitalocean.com/sample-prod/backend
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+- name: sample-prod
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  ports:
+    - name: client
+      port: 8090
+      targetPort: 8090
+      protocol: TCP
+    - name: admin
+      port: 8091
+      targetPort: 8091
+      protocol: TCP
+    - name: grpc
+      port: 8443
+      targetPort: 8443
+      protocol: TCP
+
+httproute:
+  enabled: true
+  gateway:
+    name: sample-com-gateway
+    namespace: gateways 
+  hostnames:
+    - client-prod.example.com
+
+httprouteAdmin:
+  enabled: true
+  gateway:
+    name: sample-com-gateway
+    namespace: gateways 
+  hostnames:
+    - admin.example.com
+
+httprouteGrpc:
+  enabled: true
+  gateway:
+    name: sample-com-gateway
+    namespace: gateways 
+  hostnames:
+    - grpc-admin.example.com
+
+grpcRoute:
+  enabled: true
+  gateway:
+    name: sample-com-gateway
+    namespace: gateways 
+  hostnames:
+    - grpc-admin.example.com
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8090
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8090
+
+redis:
+  enabled: true
+
+environment: prod

@@ -1,0 +1,32 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: s3-bucket-store
+spec:
+  configuration:
+    destinationPath: "s3://sample-db-backups/prod-cluster/"
+    endpointURL: "https://fra1.digitaloceanspaces.com" 
+    s3Credentials:
+      accessKeyId:
+        name: s3-bucket-cred
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: s3-bucket-cred
+        key: AWS_SECRET_ACCESS_KEY
+    wal:
+      compression: gzip
+  instanceSidecarConfiguration:
+    retentionPolicyIntervalSeconds: 1800
+    env:
+    - name: AWS_REQUEST_CHECKSUM_CALCULATION
+      value: when_required
+    - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+      value: when_required
+  retentionPolicy: 7d
+    # resources:
+    #   requests:
+    #     cpu: 100m
+    #     memory: 128Mi
+    #   limits:
+    #     cpu: 400m
+    #     memory: 512Mi

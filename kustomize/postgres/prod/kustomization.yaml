@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - postgres/postgres-password.yaml
+  - postgres/postgres-user-password.yaml
+  - postgres/s3-bakcup-cred.yaml
+  - postgres/plugin-barman-cloud.yaml
+  - postgres/objectstore.yaml
+  - postgres/cluster.yaml
+  - postgres/backupschedule.yaml
+
+

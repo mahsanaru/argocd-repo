@@ -1,0 +1,100 @@
+global:
+  imageRegistry: docker.io  
+
+image:
+  repository: bitnamilegacy/wordpress
+## @param wordpressUsername WordPress username
+##
+wordpressUsername: user
+## @param wordpressPassword WordPress user password
+## Defaults to a random 10-character alphanumeric string if not set
+##
+wordpressPassword: ""
+existingSecret: wordpress-secret
+secretKeys:
+  wordpressPasswordKey: wordpress-password
+  
+wordpressEmail: user@example.com
+## @param wordpressFirstName WordPress user first name
+##
+wordpressFirstName: FirstName
+## @param wordpressLastName WordPress user last name
+##
+wordpressLastName: LastName
+## @param wordpressBlogName Blog name
+##
+wordpressBlogName: sample Blog!
+## @param wordpressTablePrefix Prefix to use for WordPress database tables
+##
+wordpressTablePrefix: wp_
+## @param wordpressScheme Scheme to use to generate WordPress URLs
+##
+wordpressScheme: http
+
+persistence:
+  ## @param persistence.enabled Enable persistence using Persistent Volume Claims
+  ##
+  enabled: true
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+  size: 10Gi
+
+## Prometheus Exporter / Metrics configuration
+##
+metrics:
+  enabled: false
+  service:
+    ports:
+      metrics: 9150
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "{{ .Values.metrics.containerPorts.metrics }}"
+  serviceMonitor:
+    enabled: false
+
+service:
+  type: ClusterIP
+
+mariadb:
+  enabled: true
+  global:
+  imageRegistry: docker.io  
+
+  image:
+    repository: bitnamilegacy/mariadb
+    
+  architecture: standalone
+
+  auth:
+    database: bitnami_wordpress
+    username: bn_wordpress
+    existingSecret: wordpress-db-secret
+
+  primary:
+    persistence:
+      enabled: true
+      storageClass: ""
+      accessModes:
+        - ReadWriteOnce
+      size: 10Gi
+    resourcesPreset: "small"
+
+resourcesPreset: "small"
+
+ingress:
+  enabled: false
+
+wordpressExtraConfigContent: |
+  @ini_set( 'post_max_size', '500M');
+  @ini_set( 'memory_limit', '256M' );
+  @ini_set( 'upload_max_filesize' , '500M' );
+  @ini_set( 'max_execution_time', '0' );
+  @ini_set( 'max_input_time', '500' );
+  define('WP_ENV', 'production');
+
+extraEnvVars:
+  - name: PHP_DEFAULT_POST_MAX_SIZE	
+    value: 512M
+  - name: PHP_DEFAULT_UPLOAD_MAX_FILESIZE	
+    value: 512M

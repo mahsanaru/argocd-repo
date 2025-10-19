@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wordpress
+  namespace: argocd
+spec:
+  project: default
+  sources:
+  - repoURL: 'https://charts.bitnami.com/bitnami'
+    chart: wordpress
+    targetRevision: 26.0.0
+    helm:
+      valueFiles:
+      - $values/clusters/dev/wordpress-values.yaml
+  - repoURL: 'https://github.com/mahsanaru/argocd-repo.git'
+    targetRevision: main
+    path: helm-charts/wordpress/dev
+  - repoURL: 'https://github.com/mahsanaru/argocd-repo.git'
+    targetRevision: main
+    ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+
+

@@ -1,0 +1,113 @@
+{{- if .Values.httproute.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "sample-backend.fullname" . }}
+  labels:
+    {{- include "sample-backend.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.httproute.gateway.name }}
+      namespace: {{ .Values.httproute.gateway.namespace | default .Values.httproute.namespace }}
+  hostnames:
+    {{- range .Values.httproute.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "sample-backend.fullname" . }}
+          port: 8090
+      filters:
+        - responseHeaderModifier:
+            set:
+              - name: Access-Control-Allow-Origin
+                value: '*'
+              - name: Access-Control-Allow-Methods
+                value: '*'
+              - name: Access-Control-Allow-Headers
+                value: '*'
+          type: ResponseHeaderModifier
+{{- end }}
+---
+{{- if .Values.httprouteAdmin.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "sample-backend.fullname" . }}-admin
+  labels:
+    {{- include "sample-backend.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.httprouteAdmin.gateway.name }}
+      namespace: {{ .Values.httprouteAdmin.gateway.namespace | default .Values.httprouteAdmin.namespace }}
+  hostnames:
+    {{- range .Values.httprouteAdmin.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "sample-backend.fullname" . }}
+          port: 8091
+      filters:
+        - responseHeaderModifier:
+            set:
+              - name: Access-Control-Allow-Origin
+                value: '*'
+              - name: Access-Control-Allow-Methods
+                value: '*'
+              - name: Access-Control-Allow-Headers
+                value: '*'
+          type: ResponseHeaderModifier
+{{- end }}
+---
+{{- if .Values.httprouteGrpc.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "sample-backend.fullname" . }}-grpc
+  labels:
+    {{- include "sample-backend.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.httprouteGrpc.gateway.name }}
+      namespace: {{ .Values.httprouteGrpc.gateway.namespace | default .Values.httprouteGrpc.namespace }}
+      port: 443 
+      sectionName: https
+  hostnames:
+    {{- range .Values.httprouteGrpc.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "sample-backend.fullname" . }}
+          port: 8443
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Access-Control-Allow-Origin
+                value: '*'
+              - name: Access-Control-Allow-Methods
+                value: '*'
+              - name: Access-Control-Allow-Headers
+                value: '*'
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: Content-Type
+                value: application/grpc
+              - name: te
+                value: trailers
+{{- end }}

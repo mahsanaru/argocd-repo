@@ -1,0 +1,77 @@
+alloy:
+  envFrom:
+    - secretRef:
+        name: grafana-creds
+
+  mounts:
+    varlog: true
+
+  configMap:
+    create: true
+    content: |-
+      logging {
+        level  = "info"
+        format = "json"
+      }
+
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      discovery.relabel "pod_logs" {
+        targets = discovery.kubernetes.pods.targets
+
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          regex         = "prod"
+          action        = "keep"
+        }
+
+        rule {
+          target_label = "namespace"
+          source_labels = ["__meta_kubernetes_namespace"]
+        }
+
+        rule {
+          target_label = "pod"
+          source_labels = ["__meta_kubernetes_pod_name"]
+        }
+
+        rule {
+          target_label = "container"
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+        }
+
+        rule {
+          target_label = "app"
+          source_labels = ["__meta_kubernetes_pod_label_app"]
+        }
+      }
+
+      loki.source.kubernetes "pod_logs" {
+        targets    = discovery.relabel.pod_logs.output
+        forward_to = [loki.process.kube_labels.receiver]
+      }
+
+      loki.process "kube_labels" {
+        stage.static_labels {
+          values = {
+            "environment" = "prod",
+            "team" = "infra",
+          }
+        }
+        forward_to = [
+          loki.write.central.receiver,
+        ]
+      }
+
+      loki.write "central" {
+        endpoint {
+          name = "basezone"
+          url  = "https://monitoring.example.com/loki/api/v1/push"
+          basic_auth {
+            username = env("GRAFANA_USERNAME")
+            password = env("GRAFANA_PASSWORD")
+          }
+        }
+      }

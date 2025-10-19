@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: backend-dev
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  project: default
+  sources:
+    - repoURL: 'https://github.com/mahsanaru/argocd-repo.git'
+      targetRevision: main
+      path: helm-charts/sample-backend
+      helm:
+        valueFiles:
+          - ../../clusters/dev/backend-values.yaml
+          - $values/helm-values/dev-values.yaml
+    - repoURL: 'https://github.com/mahsanaru/backend.git'
+      targetRevision: dev
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

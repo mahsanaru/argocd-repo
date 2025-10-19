@@ -1,0 +1,22 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: s3-bucket-cred
+  namespace: cnpg-system
+spec:
+  refreshInterval: 24h
+  secretStoreRef:
+    name: aws-secretstore
+    kind: ClusterSecretStore
+  target:
+    name: s3-bucket-cred
+    creationPolicy: Owner
+  data:
+    - secretKey: AWS_ACCESS_KEY_ID
+      remoteRef:
+        key: argo/dev/s3-bucket
+        property: AWS_ACCESS_KEY_ID
+    - secretKey: AWS_SECRET_ACCESS_KEY
+      remoteRef:
+        key: argo/dev/s3-bucket
+        property: AWS_SECRET_ACCESS_KEY

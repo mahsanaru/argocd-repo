@@ -1,0 +1,32 @@
+replicaCount: 1
+
+image:
+  repository: registry.digitalocean.com/sample-prod/website
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: 
+- name: sample-prod
+
+service:
+  type: ClusterIP
+  port: 3000
+
+httproute:
+  enabled: true
+  gateway:
+    name: samplevpn-com-gateway
+    namespace: gateways 
+  hostnames:
+    - sample.com
+    - www.sample.com
+  wordpress:
+    namespace: prod
+
+resources:
+  limits:
+    cpu: '1'
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+

@@ -1,0 +1,39 @@
+{{- if .Values.grpcRoute.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: {{ include "sample-backend.fullname" . }}
+  labels:
+    {{- include "sample-backend.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.httproute.gateway.name }}
+      namespace: {{ .Values.httproute.gateway.namespace | default .Values.httproute.namespace }}
+  hostnames:
+    {{- range .Values.grpcRoute.hostnames }}
+    - {{ . | quote }}
+    {{- end }}
+  rules:
+    - matches:
+        - method:
+            service: grpc.reflection.v1alpha.ServerReflection
+      backendRefs:
+        - name: {{ include "sample-backend.fullname" . }}
+          port: 8443
+          weight: 100
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: Access-Control-Allow-Origin
+                value: '*'
+              - name: Access-Control-Allow-Methods
+                value: '*'
+              - name: Access-Control-Allow-Headers
+                value: '*'
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: 'Content-Type'
+                value: 'application/grpc'
+{{- end }}

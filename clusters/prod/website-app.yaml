@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: website
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  project: default
+  sources:
+    - repoURL: 'https://github.com/mahsanaru/argocd-repo.git'
+      targetRevision: main
+      path: helm-charts/sample-website
+      helm:
+        valueFiles:
+          - ../../clusters/prod/website-values.yaml
+          - $values/helm-values/main-values.yaml
+    - repoURL: 'https://github.com/mahsanaru/website.git'
+      targetRevision: main 
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

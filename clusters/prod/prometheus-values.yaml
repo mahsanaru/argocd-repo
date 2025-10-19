@@ -1,0 +1,34 @@
+enabled: true
+kubeControllerManager:
+  enabled: false
+nodeExporter:
+  enabled: false
+defaultRules:
+  create: false
+
+grafana:
+  enabled: false
+alertmanager:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    remoteWrite:
+    - url: "https://monitoring.example.com/prometheus/api/v1/write"
+      basicAuth:
+        username:
+          name: grafana-creds
+          key: GRAFANA_USERNAME
+        password:
+          name: grafana-creds
+          key: GRAFANA_PASSWORD
+      queueConfig:
+        capacity: 2500
+        maxShards: 100
+        minShards: 1
+        maxSamplesPerSend: 5000
+        batchSendDeadline: 5s
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
